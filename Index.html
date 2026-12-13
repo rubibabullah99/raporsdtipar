@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style id="dynamicPrintPageStyle">
     @media print {
-      @page { size: 210mm 297mm; margin: 0; }
+      @page { size: 215mm 330mm; margin: 0; }
     }
   </style>
   <style>
@@ -18,54 +18,72 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .rapor-paper {
       width: 210mm;
-      min-height: 297mm;
+      height: 297mm;
       background: #ffffff;
       margin: 0 auto;
-      padding: 12mm 15mm;
+      padding: 8mm 12mm;
       box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.12);
       color: #000;
       font-family: 'Times New Roman', Times, serif;
       box-sizing: border-box;
+      overflow: hidden;
+      position: relative;
     }
     .rapor-paper.f4 {
       width: 215mm;
-      min-height: 330mm;
-      padding: 12mm 15mm;
+      height: 330mm;
+      padding: 8mm 12mm;
+    }
+    .rapor-fit-inner {
+      width: 100%;
+      transform-origin: top left;
     }
     @media (max-width: 820px) {
       .rapor-paper, .rapor-paper.f4 {
         width: 100%;
+        height: auto;
         min-height: auto;
         padding: 16px;
         box-shadow: 0 4px 14px -3px rgba(15, 23, 42, 0.08);
         border-radius: 12px;
+        overflow: visible;
       }
     }
     @media print {
-      html, body { background: #ffffff !important; margin: 0 !important; padding: 0 !important; }
+      html, body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
       .no-print { display: none !important; }
       main { max-width: none !important; padding: 0 !important; margin: 0 !important; }
       #raporContainer { padding: 0 !important; margin: 0 !important; }
       .rapor-paper {
         box-shadow: none !important;
         border-radius: 0 !important;
-        margin: 0 auto !important;
-        padding: 10mm 14mm !important;
+        margin: 0 !important;
+        padding: 7mm 11mm !important;
         width: 210mm !important;
-        min-height: 297mm !important;
-        page-break-after: always;
-        break-after: page;
+        height: 296.5mm !important;
+        max-height: 296.5mm !important;
+        overflow: hidden !important;
+        page-break-after: always !important;
+        break-after: page !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
       }
       .rapor-paper.f4 {
         width: 215mm !important;
-        min-height: 330mm !important;
-        padding: 10mm 14mm !important;
+        height: 329.5mm !important;
+        max-height: 329.5mm !important;
+        padding: 7mm 11mm !important;
       }
       .rapor-paper:last-child {
-        page-break-after: auto;
-        break-after: auto;
+        page-break-after: auto !important;
+        break-after: auto !important;
       }
-      tr { page-break-inside: avoid; break-inside: avoid; }
     }
   </style>
 </head>
@@ -465,12 +483,12 @@
           </select>
 
           <select id="selectPaperSize" onchange="renderRaporPreview()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
-            <option value="a4">Kertas A4</option>
-            <option value="f4">Kertas F4 (Folio)</option>
+            <option value="f4" selected>Kertas F4 (Folio) — 1 Lembar Pas</option>
+            <option value="a4">Kertas A4 — 1 Lembar Pas</option>
           </select>
         </div>
 
-        <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold flex items-center gap-2 shadow">
+        <button onclick="printRaporClean()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold flex items-center gap-2 shadow">
           <span>Cetak / Simpan PDF</span>
         </button>
       </div>
@@ -2204,8 +2222,8 @@
       const kopAl = sek.kopAlign || 'center';
       const kopFlexJustify = kopAl === 'left' ? 'flex-start' : kopAl === 'right' ? 'flex-end' : 'center';
       const kopHtml = sek.kopDataUrl
-        ? `<div class="mb-3 pb-2 border-b-2 border-black flex" style="justify-content:${kopFlexJustify};">
-             <img src="${sek.kopDataUrl}" alt="Kop Surat" style="width:${kopW}%; max-height:130px; object-fit:contain;" />
+        ? `<div class="mb-2 pb-1.5 border-b-2 border-black flex" style="justify-content:${kopFlexJustify};">
+             <img src="${sek.kopDataUrl}" alt="Kop Surat" style="width:${kopW}%; max-height:95px; object-fit:contain;" />
            </div>`
         : '';
 
@@ -2246,44 +2264,46 @@
           </div>
         </div>
 
-        <div class="${paperClass} mt-6 text-sm leading-relaxed">
-          ${kopHtml}
-          <h2 class="text-center font-bold text-base uppercase mb-6">IDENTITAS SEKOLAH & PESERTA DIDIK</h2>
-          <table class="w-full text-xs sm:text-sm mb-6">
-            <tr><td class="py-1 w-48">Nama Sekolah</td><td class="w-4">:</td><td class="font-bold">${escHtml(sek.namaSekolah || '-')}</td></tr>
-            <tr><td class="py-1">NPSN / NSS</td><td>:</td><td>${escHtml(sek.npsn || '-')} / ${escHtml(sek.nss || '-')}</td></tr>
-            <tr><td class="py-1">Alamat Sekolah</td><td>:</td><td>${escHtml(sek.alamat || '-')}</td></tr>
-            <tr><td class="py-1">Desa / Kelurahan</td><td>:</td><td>${escHtml(sek.kelurahan || '-')}</td></tr>
-            <tr><td class="py-1">Kecamatan</td><td>:</td><td>${escHtml(sek.kecamatan || '-')}</td></tr>
-            <tr><td class="py-1">Kabupaten / Kota</td><td>:</td><td>${escHtml(sek.kabKota || '-')}</td></tr>
-            <tr><td class="py-1">Provinsi</td><td>:</td><td>${escHtml(sek.provinsi || '-')}</td></tr>
-          </table>
+        <div class="${paperClass} mt-6 text-sm leading-snug">
+          <div class="rapor-fit-inner">
+            ${kopHtml}
+            <h2 class="text-center font-bold text-base uppercase mb-4">IDENTITAS SEKOLAH & PESERTA DIDIK</h2>
+            <table class="w-full text-xs sm:text-sm mb-4">
+              <tr><td class="py-0.5 w-48">Nama Sekolah</td><td class="w-4">:</td><td class="font-bold">${escHtml(sek.namaSekolah || '-')}</td></tr>
+              <tr><td class="py-0.5">NPSN / NSS</td><td>:</td><td>${escHtml(sek.npsn || '-')} / ${escHtml(sek.nss || '-')}</td></tr>
+              <tr><td class="py-0.5">Alamat Sekolah</td><td>:</td><td>${escHtml(sek.alamat || '-')}</td></tr>
+              <tr><td class="py-0.5">Desa / Kelurahan</td><td>:</td><td>${escHtml(sek.kelurahan || '-')}</td></tr>
+              <tr><td class="py-0.5">Kecamatan</td><td>:</td><td>${escHtml(sek.kecamatan || '-')}</td></tr>
+              <tr><td class="py-0.5">Kabupaten / Kota</td><td>:</td><td>${escHtml(sek.kabKota || '-')}</td></tr>
+              <tr><td class="py-0.5">Provinsi</td><td>:</td><td>${escHtml(sek.provinsi || '-')}</td></tr>
+            </table>
 
-          <hr class="border-black my-4" />
+            <hr class="border-black my-3" />
 
-          <table class="w-full text-xs sm:text-sm">
-            <tr><td class="py-1 w-48">Nama Peserta Didik</td><td class="w-4">:</td><td class="font-bold uppercase">${escHtml(st.nama)}</td></tr>
-            <tr><td class="py-1">NIS / NISN</td><td>:</td><td>${escHtml(st.nis || '-')} / ${escHtml(st.nisn || '-')}</td></tr>
-            <tr><td class="py-1">Tempat, Tanggal Lahir</td><td>:</td><td>${escHtml(st.tempatLahir || '-')}, ${escHtml(st.tanggalLahir || '-')}</td></tr>
-            <tr><td class="py-1">Jenis Kelamin</td><td>:</td><td>${st.jk === 'L' ? 'Laki-laki' : st.jk === 'P' ? 'Perempuan' : '-'}</td></tr>
-            <tr><td class="py-1">Agama</td><td>:</td><td>${escHtml(st.agama || '-')}</td></tr>
-            <tr><td class="py-1">Pendidikan Sebelumnya</td><td>:</td><td>${escHtml(st.pendidikanSebelumnya || '-')}</td></tr>
-            <tr><td class="py-1">Alamat Peserta Didik</td><td>:</td><td>${escHtml(st.alamat || '-')}</td></tr>
-            <tr><td class="py-1 font-bold pt-2" colspan="3">Nama Orang Tua</td></tr>
-            <tr><td class="py-1 pl-4">a. Ayah</td><td>:</td><td>${escHtml(st.namaAyah || '-')}</td></tr>
-            <tr><td class="py-1 pl-4">b. Ibu</td><td>:</td><td>${escHtml(st.namaIbu || '-')}</td></tr>
-            <tr><td class="py-1 font-bold pt-2" colspan="3">Pekerjaan Orang Tua</td></tr>
-            <tr><td class="py-1 pl-4">a. Ayah</td><td>:</td><td>${escHtml(st.pekerjaanAyah || '-')}</td></tr>
-            <tr><td class="py-1 pl-4">b. Ibu</td><td>:</td><td>${escHtml(st.pekerjaanIbu || '-')}</td></tr>
-          </table>
+            <table class="w-full text-xs sm:text-sm">
+              <tr><td class="py-0.5 w-48">Nama Peserta Didik</td><td class="w-4">:</td><td class="font-bold uppercase">${escHtml(st.nama)}</td></tr>
+              <tr><td class="py-0.5">NIS / NISN</td><td>:</td><td>${escHtml(st.nis || '-')} / ${escHtml(st.nisn || '-')}</td></tr>
+              <tr><td class="py-0.5">Tempat, Tanggal Lahir</td><td>:</td><td>${escHtml(st.tempatLahir || '-')}, ${escHtml(st.tanggalLahir || '-')}</td></tr>
+              <tr><td class="py-0.5">Jenis Kelamin</td><td>:</td><td>${st.jk === 'L' ? 'Laki-laki' : st.jk === 'P' ? 'Perempuan' : '-'}</td></tr>
+              <tr><td class="py-0.5">Agama</td><td>:</td><td>${escHtml(st.agama || '-')}</td></tr>
+              <tr><td class="py-0.5">Pendidikan Sebelumnya</td><td>:</td><td>${escHtml(st.pendidikanSebelumnya || '-')}</td></tr>
+              <tr><td class="py-0.5">Alamat Peserta Didik</td><td>:</td><td>${escHtml(st.alamat || '-')}</td></tr>
+              <tr><td class="py-0.5 font-bold pt-1.5" colspan="3">Nama Orang Tua</td></tr>
+              <tr><td class="py-0.5 pl-4">a. Ayah</td><td>:</td><td>${escHtml(st.namaAyah || '-')}</td></tr>
+              <tr><td class="py-0.5 pl-4">b. Ibu</td><td>:</td><td>${escHtml(st.namaIbu || '-')}</td></tr>
+              <tr><td class="py-0.5 font-bold pt-1.5" colspan="3">Pekerjaan Orang Tua</td></tr>
+              <tr><td class="py-0.5 pl-4">a. Ayah</td><td>:</td><td>${escHtml(st.pekerjaanAyah || '-')}</td></tr>
+              <tr><td class="py-0.5 pl-4">b. Ibu</td><td>:</td><td>${escHtml(st.pekerjaanIbu || '-')}</td></tr>
+            </table>
 
-          <div class="mt-10 flex justify-end">
-            <div class="w-64 text-xs sm:text-sm">
-              <div>${escHtml(sek.tempatTanggal || '-')}</div>
-              <div>Kepala Sekolah,</div>
-              <div class="h-16"></div>
-              <div class="font-bold underline">${escHtml(sek.kepalaSekolah || '-')}</div>
-              <div>NUPTK/NIP. ${escHtml(sek.nuptkKepsek || '-')}</div>
+            <div class="mt-8 flex justify-end">
+              <div class="w-64 text-xs sm:text-sm">
+                <div>${escHtml(sek.tempatTanggal || '-')}</div>
+                <div>Kepala Sekolah,</div>
+                <div class="h-14"></div>
+                <div class="font-bold underline">${escHtml(sek.kepalaSekolah || '-')}</div>
+                <div>NUPTK/NIP. ${escHtml(sek.nuptkKepsek || '-')}</div>
+              </div>
             </div>
           </div>
         </div>
@@ -2296,170 +2316,169 @@
         : '-';
 
       const isiHtml = `
-        <div class="${paperClass} ${raporMode === 'all' ? 'mt-6' : ''} text-xs">
-          ${kopHtml}
-          <div class="text-center mb-3">
-            <h2 class="font-bold text-base uppercase">LAPORAN HASIL BELAJAR</h2>
-            <div class="font-bold text-sm">(RAPOR KURIKULUM MERDEKA)</div>
-          </div>
+        <div class="${paperClass} ${raporMode === 'all' ? 'mt-6' : ''} text-[11px] leading-tight">
+          <div class="rapor-fit-inner">
+            ${kopHtml}
+            <div class="text-center mb-2">
+              <h2 class="font-bold text-sm uppercase">LAPORAN HASIL BELAJAR</h2>
+              <div class="font-bold text-xs">(RAPOR KURIKULUM MERDEKA)</div>
+            </div>
 
-          <table class="w-full mb-3 text-xs">
-            <tr>
-              <td class="w-36 py-0.5">Nama Peserta Didik</td><td class="w-3">:</td><td class="font-bold uppercase">${escHtml(st.nama)}</td>
-              <td class="w-28 py-0.5">Kelas</td><td class="w-3">:</td><td class="font-bold">${escHtml(sek.kelas || '-')}</td>
-            </tr>
-            <tr>
-              <td class="py-0.5">NIS / NISN</td><td>:</td><td>${escHtml(st.nis || '-')} / ${escHtml(st.nisn || '-')}</td>
-              <td class="py-0.5">Fase</td><td>:</td><td>${escHtml(sek.fase || '-')}</td>
-            </tr>
-            <tr>
-              <td class="py-0.5">Nama Sekolah</td><td>:</td><td>${escHtml(sek.namaSekolah || '-')}</td>
-              <td class="py-0.5">Semester</td><td>:</td><td>${escHtml(sek.semester || '-')}</td>
-            </tr>
-            <tr>
-              <td class="py-0.5">Alamat Sekolah</td><td>:</td><td>${escHtml(sek.alamat || '-')}</td>
-              <td class="py-0.5">Tahun Ajaran</td><td>:</td><td>${escHtml(sek.tahunAjaran || '-')}</td>
-            </tr>
-          </table>
-
-          <!-- TABEL NILAI INTRAKURIKULER -->
-          <table class="w-full border-collapse border border-black mb-3 text-xs">
-            <thead>
-              <tr class="bg-gray-100 font-bold text-center">
-                <th class="border border-black p-1.5 w-8">No</th>
-                <th class="border border-black p-1.5 w-44">Mata Pelajaran</th>
-                <th class="border border-black p-1.5 w-16">Nilai Akhir</th>
-                <th class="border border-black p-1.5">Capaian Kompetensi</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${appData.mapel.map((m, i) => {
-                const res = row.mapelResults[m.id];
-                const hasVal = res && res.nilaiAkhir !== null;
-                const hasTpDesc = Boolean(res && (res.descTinggi || res.descRendah));
-                return `
-                  <tr>
-                    <td class="border border-black p-1.5 text-center align-top">${i + 1}</td>
-                    <td class="border border-black p-1.5 font-semibold align-top">${escHtml(m.nama)}</td>
-                    <td class="border border-black p-1.5 text-center font-bold align-top">${hasVal ? fmtNum(res.nilaiAkhir, 2) : '-'}</td>
-                    <td class="border border-black p-1.5 align-top leading-snug">
-                      ${hasTpDesc ? `
-                        ${res.descTinggi ? `<div class="${res.descRendah ? 'pb-1 border-b border-dotted border-gray-400' : ''}">${escHtml(res.descTinggi)}</div>` : ''}
-                        ${res.descRendah ? `<div class="${res.descTinggi ? 'pt-1' : ''}">${escHtml(res.descRendah)}</div>` : ''}
-                      ` : hasVal ? '<span class="italic text-gray-500">Nilai akhir berdasarkan asesmen sumatif</span>' : '<span class="italic text-gray-500">Nilai belum diinput</span>'}
-                    </td>
-                  </tr>
-                `;
-              }).join('')}
-              <tr class="font-bold bg-gray-50">
-                <td colspan="2" class="border border-black p-1.5 text-right">Jumlah Nilai / Rata-Rata</td>
-                <td class="border border-black p-1.5 text-center">${row.jumlah !== null ? fmtNum(row.jumlah, 2) : '-'}</td>
-                <td class="border border-black p-1.5">
-                  Rata-rata: <b>${row.rataRata !== null ? fmtNum(row.rataRata, 2) : '-'}</b>
-                  &nbsp;|&nbsp; Peringkat ke-<b>${row.rank !== null ? rRankText(row.rank, gradedCount) : '-'}</b>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-
-          <!-- KOKURIKULER -->
-          <table class="w-full border-collapse border border-black mb-3 text-xs">
-            <thead>
-              <tr class="bg-gray-100 font-bold">
-                <th class="border border-black p-1.5 text-left">Kokurikuler (8 Dimensi Profil Lulusan)</th>
-              </tr>
-            </thead>
-            <tbody>
+            <table class="w-full mb-2 text-[11px]">
               <tr>
-                <td class="border border-black p-2 leading-snug">${escHtml(computeKokurikulerDesc(st) || '-')}</td>
+                <td class="w-32 py-0.5">Nama Peserta Didik</td><td class="w-2">:</td><td class="font-bold uppercase">${escHtml(st.nama)}</td>
+                <td class="w-24 py-0.5">Kelas</td><td class="w-2">:</td><td class="font-bold">${escHtml(sek.kelas || '-')}</td>
               </tr>
-            </tbody>
-          </table>
-
-          <!-- EKSTRAKURIKULER -->
-          <table class="w-full border-collapse border border-black mb-3 text-xs">
-            <thead>
-              <tr class="bg-gray-100 font-bold text-center">
-                <th class="border border-black p-1 w-8">No</th>
-                <th class="border border-black p-1 text-left">Ekstrakurikuler</th>
-                <th class="border border-black p-1 w-28">Predikat</th>
-              </tr>
-            </thead>
-            <tbody>
               <tr>
-                <td class="border border-black p-1 text-center">1</td>
-                <td class="border border-black p-1">${escHtml(st.ekskul && st.ekskul[0]?.nama || 'Pramuka')}</td>
-                <td class="border border-black p-1 text-center font-bold">${escHtml(st.ekskul && st.ekskul[0]?.keterangan || '-')}</td>
+                <td class="py-0.5">NIS / NISN</td><td>:</td><td>${escHtml(st.nis || '-')} / ${escHtml(st.nisn || '-')}</td>
+                <td class="py-0.5">Fase</td><td>:</td><td>${escHtml(sek.fase || '-')}</td>
               </tr>
-            </tbody>
-          </table>
-
-          <!-- KETIDAKHADIRAN & CATATAN WALI KELAS -->
-          <div class="grid grid-cols-12 gap-3 mb-4">
-            <div class="col-span-5">
-              <table class="w-full border-collapse border border-black text-xs">
-                <thead>
-                  <tr class="bg-gray-100 font-bold"><th colspan="3" class="border border-black p-1 text-left">Ketidakhadiran</th></tr>
-                </thead>
-                <tbody>
-                  <tr><td class="border border-black p-1">Sakit</td><td class="border border-black p-1 text-center w-10">${Number(st.sakit) || 0}</td><td class="border border-black p-1 w-12">hari</td></tr>
-                  <tr><td class="border border-black p-1">Izin</td><td class="border border-black p-1 text-center">${Number(st.izin) || 0}</td><td class="border border-black p-1">hari</td></tr>
-                  <tr><td class="border border-black p-1">Tanpa Keterangan</td><td class="border border-black p-1 text-center">${Number(st.alfa) || 0}</td><td class="border border-black p-1">hari</td></tr>
-                </tbody>
-              </table>
-            </div>
-            <div class="col-span-7">
-              <table class="w-full h-full border-collapse border border-black text-xs">
-                <thead>
-                  <tr class="bg-gray-100 font-bold"><th class="border border-black p-1 text-left">Catatan Wali Kelas</th></tr>
-                </thead>
-                <tbody>
-                  <tr><td class="border border-black p-2 align-top leading-snug">${escHtml(catatanFull)}</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          ${(document.getElementById('selectRaporSemester')?.value === '2') ? `
-          <!-- KEPUTUSAN KENAIKAN KELAS (FORMAT SEMESTER 2 NSD.25.10.B) -->
-          <table class="w-full border-collapse border border-black mb-4 text-xs">
-            <thead>
-              <tr class="bg-gray-100 font-bold"><th class="border border-black p-1.5 text-left">Keputusan Kenaikan Kelas</th></tr>
-            </thead>
-            <tbody>
               <tr>
-                <td class="border border-black p-2 leading-snug">
-                  Berdasarkan pencapaian kompetensi pada semester ke-1 dan ke-2, peserta didik ditetapkan:
-                  <span class="font-bold uppercase">${escHtml(st.keputusanNaik || 'Naik ke kelas II')}</span>
-                </td>
+                <td class="py-0.5">Nama Sekolah</td><td>:</td><td>${escHtml(sek.namaSekolah || '-')}</td>
+                <td class="py-0.5">Semester</td><td>:</td><td>${escHtml(sek.semester || '-')}</td>
               </tr>
-            </tbody>
-          </table>` : ''}
+              <tr>
+                <td class="py-0.5">Alamat Sekolah</td><td>:</td><td>${escHtml(sek.alamat || '-')}</td>
+                <td class="py-0.5">Tahun Ajaran</td><td>:</td><td>${escHtml(sek.tahunAjaran || '-')}</td>
+              </tr>
+            </table>
 
-          <!-- TANDA TANGAN -->
-          <div class="grid grid-cols-2 gap-6 mt-5 text-xs">
-            <div>
-              <div>Mengetahui,</div>
-              <div>Orang Tua / Wali,</div>
-              <div class="h-14"></div>
-              <div class="font-bold underline">${st.namaAyah && st.namaAyah !== '-' ? escHtml(st.namaAyah) : '........................................'}</div>
-            </div>
-            <div class="pl-8 sm:pl-12">
-              <div>${escHtml(sek.tempatTanggal || '-')}</div>
-              <div>Wali Kelas ${escHtml(sek.kelas || '')},</div>
-              <div class="h-14"></div>
-              <div class="font-bold underline">${escHtml(sek.waliKelas || '-')}</div>
-              <div>NIP. ${escHtml(sek.nipWali || '-')}</div>
-            </div>
-          </div>
+            <!-- TABEL NILAI INTRAKURIKULER -->
+            <table class="w-full border-collapse border border-black mb-2 text-[10.5px]">
+              <thead>
+                <tr class="bg-gray-100 font-bold text-center">
+                  <th class="border border-black px-1 py-1 w-7">No</th>
+                  <th class="border border-black px-1.5 py-1 w-36">Mata Pelajaran</th>
+                  <th class="border border-black px-1 py-1 w-14">Nilai Akhir</th>
+                  <th class="border border-black px-1.5 py-1">Capaian Kompetensi</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${appData.mapel.map((m, i) => {
+                  const res = row.mapelResults[m.id];
+                  const hasVal = res && res.nilaiAkhir !== null;
+                  const hasTpDesc = Boolean(res && (res.descTinggi || res.descRendah));
+                  return `
+                    <tr>
+                      <td class="border border-black px-1 py-1 text-center align-top">${i + 1}</td>
+                      <td class="border border-black px-1.5 py-1 font-semibold align-top">${escHtml(m.nama)}</td>
+                      <td class="border border-black px-1 py-1 text-center font-bold align-top">${hasVal ? fmtNum(res.nilaiAkhir, 2) : '-'}</td>
+                      <td class="border border-black px-1.5 py-1 align-top leading-tight">
+                        ${hasTpDesc ? `
+                          ${res.descTinggi ? `<div class="${res.descRendah ? 'pb-0.5 border-b border-dotted border-gray-400' : ''}">${escHtml(res.descTinggi)}</div>` : ''}
+                          ${res.descRendah ? `<div class="${res.descTinggi ? 'pt-0.5' : ''}">${escHtml(res.descRendah)}</div>` : ''}
+                        ` : hasVal ? '<span class="italic text-gray-500">Nilai akhir berdasarkan asesmen sumatif</span>' : '<span class="italic text-gray-500">Nilai belum diinput</span>'}
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+                <tr class="font-bold bg-gray-50">
+                  <td colspan="2" class="border border-black px-1.5 py-1 text-right">Jumlah Nilai / Rata-Rata</td>
+                  <td class="border border-black px-1 py-1 text-center">${row.jumlah !== null ? fmtNum(row.jumlah, 2) : '-'}</td>
+                  <td class="border border-black px-1.5 py-1">
+                    Rata-rata: <b>${row.rataRata !== null ? fmtNum(row.rataRata, 2) : '-'}</b>
+                    &nbsp;|&nbsp; Peringkat ke-<b>${row.rank !== null ? rRankText(row.rank, gradedCount) : '-'}</b>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
 
-          <div class="mt-4 flex justify-center text-xs">
-            <div class="w-64">
-              <div>Mengetahui,</div>
-              <div>Kepala Sekolah,</div>
-              <div class="h-14"></div>
-              <div class="font-bold underline">${escHtml(sek.kepalaSekolah || '-')}</div>
-              <div>NUPTK/NIP. ${escHtml(sek.nuptkKepsek || '-')}</div>
+            <!-- KOKURIKULER -->
+            <table class="w-full border-collapse border border-black mb-2 text-[10.5px]">
+              <thead>
+                <tr class="bg-gray-100 font-bold">
+                  <th class="border border-black px-1.5 py-1 text-left">Kokurikuler (8 Dimensi Profil Lulusan)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="border border-black px-1.5 py-1 leading-tight">${escHtml(computeKokurikulerDesc(st) || '-')}</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <!-- EKSTRAKURIKULER -->
+            <table class="w-full border-collapse border border-black mb-2 text-[10.5px]">
+              <thead>
+                <tr class="bg-gray-100 font-bold text-center">
+                  <th class="border border-black px-1 py-0.5 w-7">No</th>
+                  <th class="border border-black px-1.5 py-0.5 text-left">Ekstrakurikuler</th>
+                  <th class="border border-black px-1 py-0.5 w-24">Predikat</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="border border-black px-1 py-0.5 text-center">1</td>
+                  <td class="border border-black px-1.5 py-0.5">${escHtml(st.ekskul && st.ekskul[0]?.nama || 'Pramuka')}</td>
+                  <td class="border border-black px-1 py-0.5 text-center font-bold">${escHtml(st.ekskul && st.ekskul[0]?.keterangan || '-')}</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <!-- KETIDAKHADIRAN & CATATAN WALI KELAS -->
+            <div class="grid grid-cols-12 gap-2 mb-2">
+              <div class="col-span-5">
+                <table class="w-full border-collapse border border-black text-[10.5px]">
+                  <thead>
+                    <tr class="bg-gray-100 font-bold"><th colspan="3" class="border border-black px-1.5 py-0.5 text-left">Ketidakhadiran</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td class="border border-black px-1.5 py-0.5">Sakit</td><td class="border border-black px-1 py-0.5 text-center w-9">${Number(st.sakit) || 0}</td><td class="border border-black px-1 py-0.5 w-11">hari</td></tr>
+                    <tr><td class="border border-black px-1.5 py-0.5">Izin</td><td class="border border-black px-1 py-0.5 text-center">${Number(st.izin) || 0}</td><td class="border border-black px-1 py-0.5">hari</td></tr>
+                    <tr><td class="border border-black px-1.5 py-0.5">Tanpa Keterangan</td><td class="border border-black px-1 py-0.5 text-center">${Number(st.alfa) || 0}</td><td class="border border-black px-1 py-0.5">hari</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="col-span-7">
+                <table class="w-full h-full border-collapse border border-black text-[10.5px]">
+                  <thead>
+                    <tr class="bg-gray-100 font-bold"><th class="border border-black px-1.5 py-0.5 text-left">Catatan Wali Kelas</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td class="border border-black px-1.5 py-1 align-top leading-tight">${escHtml(catatanFull)}</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            ${(document.getElementById('selectRaporSemester')?.value === '2') ? `
+            <!-- KEPUTUSAN KENAIKAN KELAS (FORMAT SEMESTER 2 NSD.25.10.B) -->
+            <table class="w-full border-collapse border border-black mb-2 text-[10.5px]">
+              <thead>
+                <tr class="bg-gray-100 font-bold"><th class="border border-black px-1.5 py-0.5 text-left">Keputusan Kenaikan Kelas</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="border border-black px-1.5 py-1 leading-tight">
+                    Berdasarkan pencapaian kompetensi pada semester ke-1 dan ke-2, peserta didik ditetapkan:
+                    <span class="font-bold uppercase">${escHtml(st.keputusanNaik || 'Naik ke kelas II')}</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>` : ''}
+
+            <!-- TANDA TANGAN (3 KOLOM RINGKAS ATAU 2+1 KOMPAK AGAR PAS 1 HALAMAN) -->
+            <div class="grid grid-cols-3 gap-3 mt-3 text-[10.5px] text-center">
+              <div>
+                <div>Mengetahui,</div>
+                <div>Orang Tua / Wali,</div>
+                <div class="h-12"></div>
+                <div class="font-bold underline">${st.namaAyah && st.namaAyah !== '-' ? escHtml(st.namaAyah) : '........................................'}</div>
+              </div>
+              <div>
+                <div>Mengetahui,</div>
+                <div>Kepala Sekolah,</div>
+                <div class="h-12"></div>
+                <div class="font-bold underline">${escHtml(sek.kepalaSekolah || '-')}</div>
+                <div>NUPTK/NIP. ${escHtml(sek.nuptkKepsek || '-')}</div>
+              </div>
+              <div>
+                <div>${escHtml(sek.tempatTanggal || '-')}</div>
+                <div>Wali Kelas ${escHtml(sek.kelas || '')},</div>
+                <div class="h-12"></div>
+                <div class="font-bold underline">${escHtml(sek.waliKelas || '-')}</div>
+                <div>NIP. ${escHtml(sek.nipWali || '-')}</div>
+              </div>
             </div>
           </div>
         </div>
@@ -2468,6 +2487,35 @@
       if (raporMode === 'sampul') container.innerHTML = sampulHtml;
       else if (raporMode === 'isi') container.innerHTML = isiHtml;
       else container.innerHTML = sampulHtml + isiHtml;
+
+      requestAnimationFrame(fitRaporPagesToSheet);
+    }
+
+    function fitRaporPagesToSheet() {
+      if (window.innerWidth <= 820) return;
+      document.querySelectorAll('#raporContainer .rapor-paper').forEach(paper => {
+        const inner = paper.querySelector('.rapor-fit-inner');
+        if (!inner) return;
+        inner.style.transform = '';
+        inner.style.width = '100%';
+        const style = window.getComputedStyle(paper);
+        const padY = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+        const availH = paper.clientHeight - padY;
+        const contentH = inner.scrollHeight;
+        if (availH > 0 && contentH > availH) {
+          const scale = Math.max(0.72, (availH - 2) / contentH);
+          inner.style.transform = `scale(${scale})`;
+          inner.style.width = `${(100 / scale).toFixed(2)}%`;
+        }
+      });
+    }
+
+    function printRaporClean() {
+      fitRaporPagesToSheet();
+      setTimeout(() => window.print(), 80);
+    }
+
+    window.addEventListener('beforeprint', fitRaporPagesToSheet);
     }
 
     function rRankText(rank, gradedCount) {
