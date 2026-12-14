@@ -317,6 +317,8 @@
                 <th class="p-2.5 font-bold min-w-[110px]">Tgl Lahir</th>
                 <th class="p-2.5 font-bold min-w-[140px]">Nama Ayah</th>
                 <th class="p-2.5 font-bold min-w-[140px]">Nama Ibu</th>
+                <th class="p-2.5 font-bold min-w-[130px]">Pekerjaan Ayah</th>
+                <th class="p-2.5 font-bold min-w-[130px]">Pekerjaan Ibu</th>
                 <th class="p-2.5 font-bold min-w-[150px]">Alamat Siswa</th>
                 <th class="p-2.5 font-bold text-center w-16">Aksi</th>
               </tr>
@@ -1276,6 +1278,8 @@
           <td class="p-2"><input value="${escHtml(st.tanggalLahir)}" placeholder="DD-MM-YYYY" oninput="updateStudent(${idx}, 'tanggalLahir', this.value)" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 focus:border-emerald-500 outline-none" /></td>
           <td class="p-2"><input value="${escHtml(st.namaAyah)}" oninput="updateStudent(${idx}, 'namaAyah', this.value)" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 focus:border-emerald-500 outline-none" /></td>
           <td class="p-2"><input value="${escHtml(st.namaIbu)}" oninput="updateStudent(${idx}, 'namaIbu', this.value)" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 focus:border-emerald-500 outline-none" /></td>
+          <td class="p-2"><input value="${escHtml(st.pekerjaanAyah || '-')}" placeholder="Pekerjaan Ayah" oninput="updateStudent(${idx}, 'pekerjaanAyah', this.value)" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 focus:border-emerald-500 outline-none" /></td>
+          <td class="p-2"><input value="${escHtml(st.pekerjaanIbu || '-')}" placeholder="Pekerjaan Ibu" oninput="updateStudent(${idx}, 'pekerjaanIbu', this.value)" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 focus:border-emerald-500 outline-none" /></td>
           <td class="p-2"><input value="${escHtml(st.alamat || '')}" placeholder="Alamat" oninput="updateStudent(${idx}, 'alamat', this.value)" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 focus:border-emerald-500 outline-none" /></td>
           <td class="p-2 text-center">
             <button onclick="deleteStudent(${idx})" class="px-2 py-1 rounded-lg text-rose-600 hover:bg-rose-50 font-semibold transition" title="Hapus siswa">Hapus</button>
