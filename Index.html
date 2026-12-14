@@ -2237,66 +2237,68 @@
            </div>`;
 
       const sampulHtml = `
-        <div class="${paperClass} flex flex-col justify-between text-center">
-          <div class="pt-8">
+        <div class="${paperClass} flex flex-col justify-center items-center text-center">
+          <div class="w-full max-w-md mx-auto flex flex-col items-center justify-center">
             ${sampulLogoHtml}
-            <h1 class="text-2xl font-bold tracking-[0.25em] uppercase">R A P O R</h1>
-            <h2 class="text-lg font-bold tracking-wider uppercase mt-1">PESERTA DIDIK</h2>
-            <h3 class="text-lg font-bold uppercase mt-1">SEKOLAH DASAR (SD)</h3>
-          </div>
+            <h1 class="text-3xl font-bold tracking-[0.25em] uppercase">R A P O R</h1>
+            <h2 class="text-xl font-bold tracking-wider uppercase mt-1.5">PESERTA DIDIK</h2>
+            <h3 class="text-xl font-bold uppercase mt-1">SEKOLAH DASAR (SD)</h3>
 
-          <div class="my-10 max-w-md mx-auto w-full">
-            <div class="text-sm font-bold mb-2">Nama Peserta Didik :</div>
-            <div class="border-2 border-black py-3 px-4 font-bold text-base uppercase tracking-wide">
-              ${escHtml(st.nama)}
+            <div class="mt-14 w-full">
+              <div class="text-sm font-bold mb-2">Nama Peserta Didik :</div>
+              <div class="border-2 border-black py-3.5 px-4 font-bold text-lg uppercase tracking-wide">
+                ${escHtml(st.nama)}
+              </div>
+
+              <div class="text-sm font-bold mt-7 mb-2">NIS / NISN :</div>
+              <div class="border-2 border-black py-3 px-4 font-bold text-base">
+                ${escHtml(st.nis || '-')} / ${escHtml(st.nisn || '-')}
+              </div>
             </div>
-
-            <div class="text-sm font-bold mt-6 mb-2">NIS / NISN :</div>
-            <div class="border-2 border-black py-2.5 px-4 font-bold text-sm">
-              ${escHtml(st.nis || '-')} / ${escHtml(st.nisn || '-')}
-            </div>
-          </div>
-
-          <div class="pb-8">
-            <div class="font-bold text-base uppercase">${escHtml(sek.namaSekolah || 'SEKOLAH DASAR')}</div>
-            <div class="font-bold text-sm uppercase mt-1">KEMENTERIAN PENDIDIKAN DASAR DAN MENENGAH</div>
-            <div class="font-bold text-sm uppercase mt-0.5">REPUBLIK INDONESIA</div>
           </div>
         </div>
 
         <div class="${paperClass} mt-6 text-sm leading-snug">
-          <div class="rapor-fit-inner">
-            ${kopHtml}
-            <h2 class="text-center font-bold text-base uppercase mb-4">IDENTITAS SEKOLAH & PESERTA DIDIK</h2>
-            <table class="w-full text-xs sm:text-sm mb-4">
-              <tr><td class="py-0.5 w-48">Nama Sekolah</td><td class="w-4">:</td><td class="font-bold">${escHtml(sek.namaSekolah || '-')}</td></tr>
-              <tr><td class="py-0.5">NPSN / NSS</td><td>:</td><td>${escHtml(sek.npsn || '-')} / ${escHtml(sek.nss || '-')}</td></tr>
-              <tr><td class="py-0.5">Alamat Sekolah</td><td>:</td><td>${escHtml(sek.alamat || '-')}</td></tr>
-              <tr><td class="py-0.5">Desa / Kelurahan</td><td>:</td><td>${escHtml(sek.kelurahan || '-')}</td></tr>
-              <tr><td class="py-0.5">Kecamatan</td><td>:</td><td>${escHtml(sek.kecamatan || '-')}</td></tr>
-              <tr><td class="py-0.5">Kabupaten / Kota</td><td>:</td><td>${escHtml(sek.kabKota || '-')}</td></tr>
-              <tr><td class="py-0.5">Provinsi</td><td>:</td><td>${escHtml(sek.provinsi || '-')}</td></tr>
-            </table>
+          <div class="rapor-fit-inner flex flex-col justify-between h-full">
+            <div>
+              ${kopHtml}
+              <div class="text-center mb-4">
+                <div class="font-bold text-base uppercase">${escHtml(sek.namaSekolah || 'SEKOLAH DASAR')}</div>
+                <div class="font-bold text-xs uppercase mt-0.5">KEMENTERIAN PENDIDIKAN DASAR DAN MENENGAH</div>
+                <div class="font-bold text-xs uppercase">REPUBLIK INDONESIA</div>
+                <h2 class="font-bold text-base uppercase mt-3 underline underline-offset-4">IDENTITAS SEKOLAH & PESERTA DIDIK</h2>
+              </div>
 
-            <hr class="border-black my-3" />
+              <table class="w-full text-xs sm:text-sm mb-3">
+                <tr><td class="py-0.5 w-48">Nama Sekolah</td><td class="w-4">:</td><td class="font-bold">${escHtml(sek.namaSekolah || '-')}</td></tr>
+                <tr><td class="py-0.5">NPSN / NSS</td><td>:</td><td>${escHtml(sek.npsn || '-')} / ${escHtml(sek.nss || '-')}</td></tr>
+                <tr><td class="py-0.5">Alamat Sekolah</td><td>:</td><td>${escHtml(sek.alamat || '-')}</td></tr>
+                <tr><td class="py-0.5">Desa / Kelurahan</td><td>:</td><td>${escHtml(sek.kelurahan || '-')}</td></tr>
+                <tr><td class="py-0.5">Kecamatan</td><td>:</td><td>${escHtml(sek.kecamatan || '-')}</td></tr>
+                <tr><td class="py-0.5">Kabupaten / Kota</td><td>:</td><td>${escHtml(sek.kabKota || '-')}</td></tr>
+                <tr><td class="py-0.5">Provinsi</td><td>:</td><td>${escHtml(sek.provinsi || '-')}</td></tr>
+              </table>
 
-            <table class="w-full text-xs sm:text-sm">
-              <tr><td class="py-0.5 w-48">Nama Peserta Didik</td><td class="w-4">:</td><td class="font-bold uppercase">${escHtml(st.nama)}</td></tr>
-              <tr><td class="py-0.5">NIS / NISN</td><td>:</td><td>${escHtml(st.nis || '-')} / ${escHtml(st.nisn || '-')}</td></tr>
-              <tr><td class="py-0.5">Tempat, Tanggal Lahir</td><td>:</td><td>${escHtml(st.tempatLahir || '-')}, ${escHtml(st.tanggalLahir || '-')}</td></tr>
-              <tr><td class="py-0.5">Jenis Kelamin</td><td>:</td><td>${st.jk === 'L' ? 'Laki-laki' : st.jk === 'P' ? 'Perempuan' : '-'}</td></tr>
-              <tr><td class="py-0.5">Agama</td><td>:</td><td>${escHtml(st.agama || '-')}</td></tr>
-              <tr><td class="py-0.5">Pendidikan Sebelumnya</td><td>:</td><td>${escHtml(st.pendidikanSebelumnya || '-')}</td></tr>
-              <tr><td class="py-0.5">Alamat Peserta Didik</td><td>:</td><td>${escHtml(st.alamat || '-')}</td></tr>
-              <tr><td class="py-0.5 font-bold pt-1.5" colspan="3">Nama Orang Tua</td></tr>
-              <tr><td class="py-0.5 pl-4">a. Ayah</td><td>:</td><td>${escHtml(st.namaAyah || '-')}</td></tr>
-              <tr><td class="py-0.5 pl-4">b. Ibu</td><td>:</td><td>${escHtml(st.namaIbu || '-')}</td></tr>
-              <tr><td class="py-0.5 font-bold pt-1.5" colspan="3">Pekerjaan Orang Tua</td></tr>
-              <tr><td class="py-0.5 pl-4">a. Ayah</td><td>:</td><td>${escHtml(st.pekerjaanAyah || '-')}</td></tr>
-              <tr><td class="py-0.5 pl-4">b. Ibu</td><td>:</td><td>${escHtml(st.pekerjaanIbu || '-')}</td></tr>
-            </table>
+              <hr class="border-black my-3" />
 
-            <div class="mt-8 flex justify-end">
+              <table class="w-full text-xs sm:text-sm">
+                <tr><td class="py-0.5 w-48">Nama Peserta Didik</td><td class="w-4">:</td><td class="font-bold uppercase">${escHtml(st.nama)}</td></tr>
+                <tr><td class="py-0.5">NIS / NISN</td><td>:</td><td>${escHtml(st.nis || '-')} / ${escHtml(st.nisn || '-')}</td></tr>
+                <tr><td class="py-0.5">Tempat, Tanggal Lahir</td><td>:</td><td>${escHtml(st.tempatLahir || '-')}, ${escHtml(st.tanggalLahir || '-')}</td></tr>
+                <tr><td class="py-0.5">Jenis Kelamin</td><td>:</td><td>${st.jk === 'L' ? 'Laki-laki' : st.jk === 'P' ? 'Perempuan' : '-'}</td></tr>
+                <tr><td class="py-0.5">Agama</td><td>:</td><td>${escHtml(st.agama || '-')}</td></tr>
+                <tr><td class="py-0.5">Pendidikan Sebelumnya</td><td>:</td><td>${escHtml(st.pendidikanSebelumnya || '-')}</td></tr>
+                <tr><td class="py-0.5">Alamat Peserta Didik</td><td>:</td><td>${escHtml(st.alamat || '-')}</td></tr>
+                <tr><td class="py-0.5 font-bold pt-1.5" colspan="3">Nama Orang Tua</td></tr>
+                <tr><td class="py-0.5 pl-4">a. Ayah</td><td>:</td><td>${escHtml(st.namaAyah || '-')}</td></tr>
+                <tr><td class="py-0.5 pl-4">b. Ibu</td><td>:</td><td>${escHtml(st.namaIbu || '-')}</td></tr>
+                <tr><td class="py-0.5 font-bold pt-1.5" colspan="3">Pekerjaan Orang Tua</td></tr>
+                <tr><td class="py-0.5 pl-4">a. Ayah</td><td>:</td><td>${escHtml(st.pekerjaanAyah || '-')}</td></tr>
+                <tr><td class="py-0.5 pl-4">b. Ibu</td><td>:</td><td>${escHtml(st.pekerjaanIbu || '-')}</td></tr>
+              </table>
+            </div>
+
+            <div class="pt-4 pb-2 flex justify-end">
               <div class="w-64 text-xs sm:text-sm">
                 <div>${escHtml(sek.tempatTanggal || '-')}</div>
                 <div>Kepala Sekolah,</div>
